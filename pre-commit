@@ -1,0 +1,26 @@
+#!/bin/sh
+echo "Running Quality Gate checks..."
+
+echo "1. Checking Ruff linter..."
+ruff check v2/src v2/tests
+if [ $? -ne 0 ]; then
+  echo "Commit blocked: Ruff check failed."
+  exit 1
+fi
+
+echo "2. Checking Ruff format..."
+ruff format --check v2/src v2/tests
+if [ $? -ne 0 ]; then
+  echo "Commit blocked: Code formatting issues found."
+  exit 1
+fi
+
+echo "3. Running pytest..."
+pytest -q
+if [ $? -ne 0 ]; then
+  echo "Commit blocked: Tests failed."
+  exit 1
+fi
+
+echo "Quality Gate passed!"
+exit 0

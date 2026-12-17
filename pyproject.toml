@@ -1,0 +1,19 @@
+[project]
+name = "delivery-refactoring-exam"
+version = "2.0.0"
+description = "Refactored delivery cost calculation service (v1 -> v2)"
+requires-python = ">=3.10"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "C90"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 6
+
+[tool.pytest.ini_options]
+testpaths = ["v2/tests"]
+pythonpath = ["v2/src"]
