@@ -106,3 +106,45 @@ def test_repository_persists_records(tmp_path: Path) -> None:
     assert len(repo.list_all()) == 1
     assert file_path.exists()
     assert "Mira" in file_path.read_text(encoding="utf-8")
+
+
+def test_promo_code_is_case_insensitive(service: DeliveryService) -> None:
+    req_upper = OrderRequest(
+        "Ali", "Almaty", "Abay 10", DeliveryType.STANDARD, 5.0, 10.0, promo_code="SALE10"
+    )
+    req_lower = OrderRequest(
+        "Ali", "Almaty", "Abay 10", DeliveryType.STANDARD, 5.0, 10.0, promo_code="sale10"
+    )
+    assert (
+        service.calculate_order(req_lower).total_cost
+        == service.calculate_order(req_upper).total_cost
+    )
+
+
+def test_welcome_promo_discount(service: DeliveryService) -> None:
+    req = OrderRequest(
+        "Asel", "Astana", "Turan 1", DeliveryType.STANDARD, 5.0, 10.0, promo_code="WELCOME"
+    )
+    record = service.calculate_order(req)
+    # base = 1050; WELCOME (-5%) = 997.5; discount = 52.5; VAT (12%) = 119.7; total = 1117.2
+    assert record.discount_amount == 52.5
+    assert record.tax_amount == 119.7
+    assert record.total_cost == 1117.2
+
+
+def test_unsupported_delivery_type_raises() -> None:
+    service = DeliveryService(tariffs={})
+    req = OrderRequest("Ali", "Almaty", "Abay 10", DeliveryType.STANDARD, 5.0, 10.0)
+    with pytest.raises(ValueError, match="Unsupported delivery type"):
+        service.calculate_order(req)
+
+
+def test_repository_list_all_returns_copy() -> None:
+    repo = OrderRepository()
+    service = DeliveryService(repository=repo)
+    req = OrderRequest("Mira", "Almaty", "Rozybakiev 5", DeliveryType.STANDARD, 1.0, 1.0)
+    service.calculate_order(req)
+
+    snapshot = repo.list_all()
+    snapshot.clear()
+    assert len(repo.list_all()) == 1
