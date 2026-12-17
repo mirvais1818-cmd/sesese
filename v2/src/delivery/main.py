@@ -5,9 +5,8 @@ from delivery.repository import OrderRepository
 from delivery.service import DeliveryService
 
 
-def main() -> None:
-    """CLI entry point decoupled from business logic."""
-    print("=== Delivery Cost Calculator v2 ===")
+def _read_request() -> OrderRequest:
+    """Collect and parse order data from interactive CLI input."""
     customer_name = input("Customer name: ")
     city = input("City: ")
     address = input("Address: ")
@@ -17,7 +16,7 @@ def main() -> None:
     is_vip = input("VIP customer? (y/n): ").strip().lower() == "y"
     promo_code = input("Promo code (optional): ").strip() or None
 
-    request = OrderRequest(
+    return OrderRequest(
         customer_name=customer_name,
         city=city,
         address=address,
@@ -28,8 +27,17 @@ def main() -> None:
         promo_code=promo_code,
     )
 
-    service = DeliveryService(repository=OrderRepository(Path("data/orders_v2.jsonl")))
-    record = service.calculate_order(request)
+
+def main() -> None:
+    """CLI entry point decoupled from business logic."""
+    print("=== Delivery Cost Calculator v2 ===")
+    try:
+        request = _read_request()
+        service = DeliveryService(repository=OrderRepository(Path("data/orders_v2.jsonl")))
+        record = service.calculate_order(request)
+    except ValueError as exc:
+        print(f"Input error: {exc}")
+        raise SystemExit(1) from exc
     print(f"Order complete! Total cost: {record.total_cost:.2f} KZT")
 
 
