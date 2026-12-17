@@ -1,4 +1,4 @@
-from delivery.models import OrderRecord, OrderRequest
+from delivery.models import DeliveryType, OrderRecord, OrderRequest
 from delivery.repository import OrderRepository
 from delivery.strategies import TARIFF_REGISTRY, TariffStrategy
 
@@ -16,10 +16,12 @@ class DeliveryService:
     def __init__(
         self,
         repository: OrderRepository | None = None,
-        tariffs: dict | None = None,
+        tariffs: dict[DeliveryType, TariffStrategy] | None = None,
     ) -> None:
         self._repository = repository or OrderRepository()
-        self._tariffs: dict = tariffs if tariffs is not None else TARIFF_REGISTRY
+        self._tariffs: dict[DeliveryType, TariffStrategy] = (
+            tariffs if tariffs is not None else TARIFF_REGISTRY
+        )
 
     def _get_strategy(self, order_request: OrderRequest) -> TariffStrategy:
         strategy = self._tariffs.get(order_request.delivery_type)
