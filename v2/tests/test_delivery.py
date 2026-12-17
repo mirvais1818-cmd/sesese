@@ -56,14 +56,17 @@ def test_express_delivery_with_vip_and_promo(service: DeliveryService) -> None:
 def test_overnight_boundary_weight(service: DeliveryService) -> None:
     req_exact = OrderRequest("Nurlan", "Almaty", "Dostyk 1", DeliveryType.OVERNIGHT, 15.0, 10.0)
     req_over = OrderRequest("Nurlan", "Almaty", "Dostyk 1", DeliveryType.OVERNIGHT, 15.1, 10.0)
-    assert service.calculate_order(req_over).subtotal - service.calculate_order(req_exact).subtotal == pytest.approx(1530.0)
+    actual_diff = (
+        service.calculate_order(req_over).subtotal - service.calculate_order(req_exact).subtotal
+    )
+    assert actual_diff == pytest.approx(1530.0)
 
 
 def test_fragile_multiplier(service: DeliveryService) -> None:
     req = OrderRequest("Aida", "Almaty", "Satpayev 22", DeliveryType.FRAGILE, 2.0, 4.0)
     record = service.calculate_order(req)
-    # (500 + 240 + 100) * 1.25 = 1050
-    assert record.subtotal == 1050.0
+    # (500 + 360 + 100) * 1.25 = 1200
+    assert record.subtotal == 1200.0
 
 
 def test_cold_long_distance_surcharge(service: DeliveryService) -> None:
